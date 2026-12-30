@@ -1,10 +1,10 @@
 """
-Partner Ideal Persona Tagger
+Ideal Persona Tagger
 ============================
 
 Adds two columns to a contacts dataframe:
 
-  - "Partner Ideal Persona"  -> True / False
+  - "Ideal Persona"  -> True / False
   - "Persona Type"           -> "IT Leadership" | "DEX Leadership" | "Alliance & Partnerships" |
                                 "Offering & Portfolio" | "Senior Service Delivery" |
                                 "Client Sales" | "Architects" | ""
@@ -88,7 +88,7 @@ PERSONA_KEYWORDS = {
         "end user services", "end user computing", "end user devices", "eus",
         "endpoint", "end point", "euc", "compute", "computing", "post de travail", "end user support",
         "dex", "dx", "digital experience", "employee experience", "user experience", "eux", "experience management", "poste de travail",
-        "service desk", "desktop", "desktops", "workforce solution", "help desk"
+        "service desk", "desktop", "desktops", "workforce solution", "help desk", "dexops"
     ],
 
     "DEX Managers": [
@@ -97,7 +97,7 @@ PERSONA_KEYWORDS = {
         "end user services", "end user computing", "end user devices", "eus", "dx", "dxp",
         "endpoint", "end point", "euc", "compute", "computing", "post de travail", "end user support",
         "dex", "digital experience", "employee experience", "user experience", "eux", "experience management", "poste de travail",
-        "service desk", "desktop", "desktops", "workforce solutions", "help desk"
+        "service desk", "desktop", "desktops", "workforce solutions", "help desk", "dexops"
     ],
 
     "Alliance & Partnerships": [
@@ -611,13 +611,13 @@ def tag_dataframe(df: pd.DataFrame, title_col: str, level_col: str, id_col: str 
     results = df.apply(_tag_row, axis=1, result_type="expand")
     df = df.copy()
     df["Persona Type"] = results[0]
-    df["Partner Ideal Persona"] = results[1]
+    df["Ideal Persona"] = results[1]
 
     # Move the two new columns to sit right after the ID column, if present.
     if id_col and id_col in df.columns:
-        cols = [c for c in df.columns if c not in ("Persona Type", "Partner Ideal Persona")]
+        cols = [c for c in df.columns if c not in ("Persona Type", "Ideal Persona")]
         insert_at = cols.index(id_col) + 1
-        cols[insert_at:insert_at] = ["Persona Type", "Partner Ideal Persona"]
+        cols[insert_at:insert_at] = ["Persona Type", "Ideal Persona"]
         df = df[cols]
 
     return df
@@ -655,20 +655,20 @@ def process_file(input_path: str, output_path: str, title_col: str, level_col: s
     df.to_csv(output_path, index=False, encoding="utf-8-sig")  # BOM so Excel shows Japanese text
 
     total = len(df)
-    tagged = int(df["Partner Ideal Persona"].sum())
-    print(f"Processed {total} contacts -> {tagged} tagged as Partner Ideal Persona.")
+    tagged = int(df["Ideal Persona"].sum())
+    print(f"Processed {total} contacts -> {tagged} tagged as Ideal Persona.")
     print(df["Persona Type"].replace("", "None").value_counts())
     print(f"\nOutput written to: {output_path}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Tag contacts with the Partner Ideal Persona model.")
+    parser = argparse.ArgumentParser(description="Tag contacts with the Ideal Persona model.")
     parser.add_argument("input_file", nargs="?", help="Path to input .xlsx or .csv")
     parser.add_argument("output_file", nargs="?", help="Path to write tagged output (always CSV)")
     parser.add_argument("--title-col", default="Title")
     parser.add_argument("--level-col", default="Job Level")
     parser.add_argument("--id-col", default="Contact ID",
-                         help="Column after which Persona Type / Partner Ideal Persona are inserted")
+                         help="Column after which Persona Type / Ideal Persona are inserted")
     parser.add_argument("--region-col", default="Territory Region L2",
                          help="Column used for the Japan fallback (Japan rows only)")
     parser.add_argument("--account-type-col", default="Account Type",
